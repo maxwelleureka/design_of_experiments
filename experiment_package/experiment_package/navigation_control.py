@@ -150,7 +150,6 @@ class NavigationControl:
         goal.pose.pose.orientation.z = pose[5]
         goal.pose.pose.orientation.w = pose[6]
 
-        # сброс состояния прошлого испытания
         self.feedback = None
         self.goal_handle = None
         self.robot_navigate = True
@@ -160,9 +159,6 @@ class NavigationControl:
         canceled_task = False
         navigation_time = 0.0
 
-        #self.monitor = ProcessMonitor("controller_server", period=0.5)
-        #self.monitor.start()
-
         self._start_monitor() 
 
         try:
@@ -171,8 +167,7 @@ class NavigationControl:
 
             while self.robot_navigate:
                 if self.feedback:
-                    t = self.feedback.navigation_time
-                    navigation_time = t.sec + t.nanosec / 1e9
+                    navigation_time = self.feedback.navigation_time.sec + self.feedback.navigation_time.nanosec / (10 ** 9)
                     if navigation_time > nav_timeout and not canceled_task:
                         canceled_task = True
                         self.cancel_navigation()
@@ -212,7 +207,7 @@ class NavigationControl:
             cancel_future = self.goal_handle.cancel_goal_async()
             rclpy.spin_until_future_complete(self.node, cancel_future)
             print('Navigation goal cancellation requested.')
-            self.goal_handle = None # Clear the handle after cancellation
+            self.goal_handle = None 
         else:
             print('No active navigation goal to cancel.')
 
@@ -223,7 +218,7 @@ class NavigationControl:
         proc = find_process(exe_name)
         if proc is None:
             return
-        proc.cpu_percent(None)  # прогрев счётчика
+        proc.cpu_percent(None) 
         self._mon_thread = threading.Thread(target=self._monitor_loop, args=(proc, period), daemon=True)
         self._mon_thread.start()
 

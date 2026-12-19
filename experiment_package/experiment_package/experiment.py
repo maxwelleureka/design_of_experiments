@@ -116,15 +116,29 @@ class Experiment:
             self.control_factors["amcl_target_robot_pose"]
         )
 
+        cpu_first = load["cpu_first"]
+        cpu_second = load["cpu_second"]
+        cpu_third = load["cpu_third"]
+        ram_mb_first = load["ram_mb_first"]
+        ram_mb_second = load["ram_mb_second"]
+        ram_mb_third = load["ram_mb_third"]
+
         self.logger.info(
-            f"Experiment #{index}: Navigation finished with status: {nav_status}, "
-            f"navigation time: {nav_time}, load: {load}"
+            f"Experiment #{index}: Navigation status: {nav_status}, "
+            f"navigation time: {nav_time}, "
+            f"cpu: {cpu_first}, {cpu_second}, {cpu_third}, "
+            f"ram_mb: {ram_mb_first}, {ram_mb_second}, {ram_mb_third}"
         )
 
         response = {
             "nav_status": nav_status,
             "nav_time": nav_time,
-            **load,   # cpu_first, cpu_second, cpu_third, ram_first, ram_second, ram_third
+            "cpu_first": cpu_first,
+            "cpu_second": cpu_second,
+            "cpu_third": cpu_third,
+            "ram_mb_first": ram_mb_first,
+            "ram_mb_second": ram_mb_second,
+            "ram_mb_third": ram_mb_third,
         }
 
         return response
